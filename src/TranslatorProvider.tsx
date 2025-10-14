@@ -78,25 +78,38 @@ export function TranslatorProvider({
             }
           );
 
+          const data = await response.json();
+
           if (!response.ok) {
-            throw new Error(`Translation failed: ${response.statusText}`);
+            const errorMessage =
+              data.message || `Translation failed: ${response.statusText}`;
+            throw new Error(errorMessage);
           }
 
-          const data = await response.json();
-          const translations: string[] = data.translations;
+          if (!data.translation || typeof data.translation !== "object") {
+            throw new Error(
+              "Invalid response: translation field is missing or invalid"
+            );
+          }
 
           const translationMap = new Map<string, string>();
-          uniqueTexts.forEach((text, index) => {
-            if (translations[index]) {
-              translationMap.set(text, translations[index]);
+          Object.entries(data.translation).forEach(
+            ([originalText, translatedText]) => {
+              if (typeof translatedText === "string") {
+                translationMap.set(originalText, translatedText);
+              }
             }
-          });
+          );
 
           replaceNodesText(translationMap);
           setCurrentLanguage(lang);
         }
       } catch (error) {
-        console.error("Translation error:", error);
+        if (error instanceof TypeError && error.message === "Failed to fetch") {
+          throw new Error(
+            "Error translating text. Please check your API key, allowed origins, and supported languages."
+          );
+        }
         throw error;
       } finally {
         setIsLoading(false);
