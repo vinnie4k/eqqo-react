@@ -12,11 +12,10 @@ const TranslationContext = createContext<TranslationContextValue | undefined>(
 );
 
 export interface TranslatorProviderProps {
-  apiKey: string;
+  publicKey: string;
   defaultLanguage: string;
   children: React.ReactNode;
   rootElement?: HTMLElement;
-  apiEndpoint?: string;
 }
 
 /**
@@ -25,17 +24,16 @@ export interface TranslatorProviderProps {
  *
  * @example
  * ```tsx
- * <TranslatorProvider apiKey="your-api-key" defaultLanguage="en">
+ * <TranslatorProvider publicKey="your-public-key" defaultLanguage="en">
  *   <App />
  * </TranslatorProvider>
  * ```
  */
 export function TranslatorProvider({
-  apiKey,
+  publicKey,
   defaultLanguage,
   children,
   rootElement,
-  apiEndpoint = "/api/translate",
 }: TranslatorProviderProps) {
   const [currentLanguage, setCurrentLanguage] = useState(defaultLanguage);
   const [isLoading, setIsLoading] = useState(false);
@@ -64,17 +62,21 @@ export function TranslatorProvider({
             )
           );
 
-          const response = await fetch(apiEndpoint, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              apiKey,
-              targetLanguage: lang,
-              texts: uniqueTexts,
-            }),
-          });
+          const response = await fetch(
+            "https://ekko-translate.b-vinhan01.workers.dev/api/v1/translate/client",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${publicKey}`,
+              },
+              body: JSON.stringify({
+                sourceLang: defaultLanguage,
+                targetLang: lang,
+                texts: uniqueTexts,
+              }),
+            }
+          );
 
           if (!response.ok) {
             throw new Error(`Translation failed: ${response.statusText}`);
@@ -101,8 +103,7 @@ export function TranslatorProvider({
       }
     },
     [
-      apiKey,
-      apiEndpoint,
+      publicKey,
       currentLanguage,
       defaultLanguage,
       textNodes,

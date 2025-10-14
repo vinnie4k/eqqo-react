@@ -1,6 +1,6 @@
 # ekko-react
 
-A high-performance React library for client-side, runtime text translation with API integration. SSR-safe and compatible with all major React frameworks (Next.js, Vite, Create React App).
+Translate your React app into any language with a single line of code. No code changes, no i18n files, no hassle. Just wrap your app and switch languages on the fly, powered by AI.
 
 ## Installation
 
@@ -14,21 +14,23 @@ pnpm add ekko-react
 
 ## Quick Start
 
-Wrap your app with the `TranslatorProvider` and provide your API configuration:
+### 1. Wrap Your App
 
 ```tsx
 import { TranslatorProvider } from "ekko-react";
 
 function App() {
   return (
-    <TranslatorProvider apiKey="your-api-key" defaultLanguage="en">
-      <MainLayout />
+    <TranslatorProvider publicKey="your-public-key" defaultLanguage="en">
+      <YourApp />
     </TranslatorProvider>
   );
 }
 ```
 
-Then use the `useTranslation` hook in any child component to trigger translations:
+### 2. Add a Language Switcher
+
+Use the `useTranslation` hook anywhere in your app to switch languages:
 
 ```tsx
 import { useTranslation } from "ekko-react";
@@ -38,167 +40,146 @@ function LanguageSwitcher() {
 
   return (
     <div>
-      <p>Current Language: {currentLanguage}</p>
       <button onClick={() => switchLanguage("es")} disabled={isLoading}>
-        {isLoading ? "Translating..." : "Spanish"}
+        🇪🇸 Spanish
       </button>
       <button onClick={() => switchLanguage("fr")} disabled={isLoading}>
-        {isLoading ? "Translating..." : "French"}
+        🇫🇷 French
+      </button>
+      <button onClick={() => switchLanguage("ja")} disabled={isLoading}>
+        🇯🇵 Japanese
       </button>
       <button onClick={() => switchLanguage("en")} disabled={isLoading}>
-        {isLoading ? "Translating..." : "English"}
+        🇺🇸 English
       </button>
     </div>
   );
 }
 ```
 
+That's it! Your entire app will automatically translate when users click a button.
+
 ## API Reference
 
 ### `<TranslatorProvider>`
 
-The provider component that enables translation functionality for all child components.
+Wrap your app with this component to enable translations.
 
 #### Props
 
-- **`apiKey`** (string, required): Your translation API key
-- **`defaultLanguage`** (string, required): The default language of your content (e.g., "en")
-- **`children`** (ReactNode, required): The components to wrap
-- **`rootElement`** (HTMLElement, optional): Custom root element to parse. Defaults to `document.body`
-- **`apiEndpoint`** (string, optional): Custom API endpoint for translations. Defaults to `"/api/translate"`
+| Prop              | Type        | Required | Description                                                   |
+| ----------------- | ----------- | -------- | ------------------------------------------------------------- |
+| `publicKey`       | string      | ✅ Yes   | Your Ekko public API key                                      |
+| `defaultLanguage` | string      | ✅ Yes   | The language of your original content (e.g., "en")            |
+| `children`        | ReactNode   | ✅ Yes   | Your app components                                           |
+| `rootElement`     | HTMLElement | ❌ No    | Custom root element to translate. Defaults to `document.body` |
 
 #### Example
 
 ```tsx
-<TranslatorProvider
-  apiKey="your-api-key"
-  defaultLanguage="en"
-  apiEndpoint="https://api.example.com/translate"
->
+<TranslatorProvider publicKey="pk_live_abc123xyz" defaultLanguage="en">
   <App />
 </TranslatorProvider>
 ```
 
 ### `useTranslation()`
 
-Hook to access translation functionality from any child component. Must be used within a `TranslatorProvider` component.
+Access translation controls from any component. Must be used inside `TranslatorProvider`.
 
 #### Returns
 
-- **`switchLanguage(lang: string)`**: Async function to switch to a different language
-  - If switching to the default language, restores original text
-  - Otherwise, fetches translations from your API endpoint
-- **`currentLanguage`**: The currently active language code
-- **`isLoading`**: Boolean indicating if a translation is in progress
+| Property          | Type                              | Description                    |
+| ----------------- | --------------------------------- | ------------------------------ |
+| `switchLanguage`  | `(lang: string) => Promise<void>` | Switch to a different language |
+| `currentLanguage` | `string`                          | Currently active language code |
+| `isLoading`       | `boolean`                         | True while translating         |
 
 #### Example
 
 ```tsx
-function MyComponent() {
+function LanguageMenu() {
   const { switchLanguage, currentLanguage, isLoading } = useTranslation();
 
-  const handleTranslate = async () => {
-    try {
-      await switchLanguage("ja");
-      console.log("Translation complete!");
-    } catch (error) {
-      console.error("Translation failed:", error);
-    }
-  };
-
   return (
-    <button onClick={handleTranslate} disabled={isLoading}>
-      {isLoading
-        ? "Translating..."
-        : `Translate to Japanese (Current: ${currentLanguage})`}
-    </button>
+    <select
+      value={currentLanguage}
+      onChange={(e) => switchLanguage(e.target.value)}
+      disabled={isLoading}
+    >
+      <option value="en">English</option>
+      <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="ja">日本語</option>
+      <option value="zh">中文</option>
+    </select>
   );
 }
 ```
 
-## API Integration
+## Supported Languages
 
-The library expects your backend API to accept POST requests with the following format:
+ekko-react currently supports 2 languages:
 
-### Request Format
+- 🇺🇸 English (en)
+- 🇪🇸 Spanish (es)
+- More coming soon!
 
-```json
-{
-  "apiKey": "your-api-key",
-  "targetLanguage": "es",
-  "texts": ["Hello", "Welcome to our app", "Click here"]
-}
-```
+## Features
 
-### Response Format
+- ✅ **Zero Configuration** - Just wrap and go
+- ✅ **No Code Changes** - Works with your existing app
+- ✅ **Instant Translations** - Fast, on-demand translation
+- ✅ **Smart Deduplication** - Only translates unique text to save API calls
+- ✅ **Original Text Restoration** - Switch back to default language instantly
+- ✅ **TypeScript Support** - Full type definitions included
+- ✅ **SSR Safe** - Works with Next.js, Remix, and other SSR frameworks
+- ✅ **Framework Agnostic** - Works with any React setup
 
-```json
-{
-  "translations": ["Hola", "Bienvenido a nuestra aplicación", "Haz clic aquí"]
-}
-```
+## Framework Support
 
-The `translations` array should contain the translated strings in the same order as the input `texts` array.
+Works seamlessly with all major React frameworks:
 
-## How It Works
-
-ekko-react uses the high-performance `TreeWalker` API to efficiently traverse the DOM and extract text nodes. It:
-
-1. **Finds all text nodes** in the DOM tree
-2. **Filters out** `<script>` and `<style>` elements
-3. **Ignores** whitespace-only text nodes
-4. **Stores** original text content for restoration
-5. **Sends unique text** to your translation API
-6. **Updates** text nodes in-place for instant UI updates
-
-## SSR Safety
-
-All DOM operations are wrapped in checks to ensure they only run on the client. This makes ekko-react safe to use with:
-
-- ✅ Next.js (App Router and Pages Router)
-- ✅ Remix
-- ✅ Gatsby
-- ✅ Any other SSR/SSG framework
-
-## Framework Compatibility
-
-ekko-react works with:
-
-- ✅ Next.js
-- ✅ Vite
-- ✅ Create React App
-- ✅ Remix
-- ✅ Gatsby
-- ✅ Any React 16.8+ application
-
-## TypeScript
-
-ekko-react is written in TypeScript and includes full type definitions.
-
-```tsx
-import type {
-  TranslationContextValue,
-  TranslatorProviderProps,
-} from "ekko-react";
-```
+- Next.js (App Router & Pages Router)
+- Vite
+- Create React App
+- Remix
+- Gatsby
+- Any React 16.8+ app
 
 ## Error Handling
 
-The `switchLanguage` function throws errors if the API request fails. Always wrap it in a try-catch block or use `.catch()` when calling it:
+Handle translation errors gracefully:
 
 ```tsx
-// Using async/await
-try {
-  await switchLanguage("es");
-} catch (error) {
-  console.error("Translation failed:", error);
-}
+function LanguageButton() {
+  const { switchLanguage, isLoading } = useTranslation();
+  const [error, setError] = useState(null);
 
-// Using promises
-switchLanguage("es").catch((error) => {
-  console.error("Translation failed:", error);
-});
+  const handleSwitch = async (lang) => {
+    try {
+      setError(null);
+      await switchLanguage(lang);
+    } catch (err) {
+      setError("Translation failed. Please try again.");
+      console.error(err);
+    }
+  };
+
+  return (
+    <div>
+      <button onClick={() => handleSwitch("es")} disabled={isLoading}>
+        Translate to Spanish
+      </button>
+      {error && <p style={{ color: "red" }}>{error}</p>}
+    </div>
+  );
+}
 ```
+
+## Getting Your API Key
+
+Private access only at this moment...
 
 ## License
 
