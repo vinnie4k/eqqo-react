@@ -1,0 +1,60 @@
+import { useEffect, useRef, useState } from "react";
+import { extractTextNodes } from "./dom-parser";
+
+export interface TranslatorResult {
+  textNodes: Text[];
+  replaceNodesText: (translationMap: Map<string, string>) => void;
+  restoreOriginalText: () => void;
+}
+
+/**
+ * Internal hook for DOM parsing and text node manipulation.
+ * Not intended for direct user consumption - use TranslatorProvider instead.
+ *
+ * @param rootElement - Optional root element to parse. Defaults to document.body.
+ * @returns An object containing text nodes and manipulation functions
+ */
+export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
+  const [textNodes, setTextNodes] = useState<Text[]>([]);
+  const originalTexts = useRef(new Map<Text, string>());
+
+  useEffect(() => {
+    if (typeof window === "undefined") {
+      return;
+    }
+
+    const root = rootElement || document.body;
+    const nodes = extractTextNodes(root);
+
+    setTextNodes(nodes);
+
+    nodes.forEach((node) => {
+      if (node.nodeValue) {
+        originalTexts.current.set(node, node.nodeValue);
+      }
+    });
+  }, [rootElement]);
+
+  const replaceNodesText = (translationMap: Map<string, string>): void => {
+    textNodes.forEach((node) => {
+      const originalText = originalTexts.current.get(node);
+      if (originalText !== undefined && translationMap.has(originalText)) {
+        const translatedText = translationMap.get(originalText);
+        if (translatedText !== undefined) {
+          node.nodeValue = translatedText;
+        }
+      }
+    });
+  };
+
+  const restoreOriginalText = (): void => {
+    textNodes.forEach((node) => {
+      const originalText = originalTexts.current.get(node);
+      if (originalText !== undefined) {
+        node.nodeValue = originalText;
+      }
+    });
+  };
+
+  return { textNodes, replaceNodesText, restoreOriginalText };
+}
