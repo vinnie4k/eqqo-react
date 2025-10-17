@@ -1,6 +1,12 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
 import { useTranslator } from "./useTranslator";
 
 export interface TranslationContextValue {
@@ -37,8 +43,15 @@ export function TranslatorProvider({
   children,
   rootElement,
 }: TranslatorProviderProps) {
-  const [currentLanguage, setCurrentLanguage] = useState(defaultLanguage);
+  const [currentLanguage, setCurrentLanguage] = useState(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("eqqo-language");
+      return stored || defaultLanguage;
+    }
+    return defaultLanguage;
+  });
   const [isLoading, setIsLoading] = useState(false);
+  const [hasInitialized, setHasInitialized] = useState(false);
 
   const { textNodes, replaceNodesText, restoreOriginalText } =
     useTranslator(rootElement);
@@ -55,6 +68,9 @@ export function TranslatorProvider({
         if (lang === defaultLanguage) {
           restoreOriginalText();
           setCurrentLanguage(lang);
+          if (typeof window !== "undefined") {
+            localStorage.setItem("eqqo-language", lang);
+          }
         } else {
           const uniqueTexts = Array.from(
             new Set(
@@ -105,6 +121,9 @@ export function TranslatorProvider({
 
           replaceNodesText(translationMap);
           setCurrentLanguage(lang);
+          if (typeof window !== "undefined") {
+            localStorage.setItem("eqqo-language", lang);
+          }
         }
       } catch (error) {
         if (error instanceof TypeError && error.message === "Failed to fetch") {
@@ -126,6 +145,85 @@ export function TranslatorProvider({
       restoreOriginalText,
     ]
   );
+
+  useEffect(() => {
+    const performInitialTranslation = async () => {
+      if (
+        !hasInitialized &&
+        currentLanguage !== defaultLanguage &&
+        textNodes.length > 0
+      ) {
+        setIsLoading(true);
+        setHasInitialized(true);
+
+        try {
+          const uniqueTexts = Array.from(
+            new Set(
+              textNodes
+                .map((node) => node.nodeValue)
+                .filter((text): text is string => text !== null)
+            )
+          );
+
+          const response = await fetch(
+            "https://eqqo-translate.b-vinhan01.workers.dev/api/v1/translate/client",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${publicKey}`,
+              },
+              body: JSON.stringify({
+                sourceLang: defaultLanguage,
+                targetLang: currentLanguage,
+                texts: uniqueTexts,
+              }),
+            }
+          );
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            const errorMessage =
+              data.message || `Translation failed: ${response.statusText}`;
+            console.error(errorMessage);
+            return;
+          }
+
+          if (!data.translation || typeof data.translation !== "object") {
+            console.error(
+              "Invalid response: translation field is missing or invalid"
+            );
+            return;
+          }
+
+          const translationMap = new Map<string, string>();
+          Object.entries(data.translation).forEach(
+            ([originalText, translatedText]) => {
+              if (typeof translatedText === "string") {
+                translationMap.set(originalText, translatedText);
+              }
+            }
+          );
+
+          replaceNodesText(translationMap);
+        } catch (error) {
+          console.error("Error performing initial translation:", error);
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    performInitialTranslation();
+  }, [
+    hasInitialized,
+    currentLanguage,
+    defaultLanguage,
+    textNodes,
+    publicKey,
+    replaceNodesText,
+  ]);
 
   return (
     <TranslationContext.Provider
