@@ -43,18 +43,21 @@ export function TranslatorProvider({
   children,
   rootElement,
 }: TranslatorProviderProps) {
-  const [currentLanguage, setCurrentLanguage] = useState(() => {
-    if (typeof window !== "undefined") {
-      const stored = localStorage.getItem("eqqo-language");
-      return stored || defaultLanguage;
-    }
-    return defaultLanguage;
-  });
+  const [currentLanguage, setCurrentLanguage] = useState(defaultLanguage);
   const [isLoading, setIsLoading] = useState(false);
   const [hasInitialized, setHasInitialized] = useState(false);
 
   const { textNodes, replaceNodesText, restoreOriginalText } =
     useTranslator(rootElement);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const stored = localStorage.getItem("eqqo-language");
+      if (stored && stored !== defaultLanguage) {
+        setCurrentLanguage(stored);
+      }
+    }
+  }, [defaultLanguage]);
 
   const switchLanguage = useCallback(
     async (lang: string): Promise<void> => {

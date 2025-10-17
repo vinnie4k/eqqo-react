@@ -40,6 +40,43 @@ export function LanguageSelector({
   const isAtRight = position?.endsWith("Right");
   const dropdownPosition = isAtBottom ? "above" : "below";
 
+  useEffect(() => {
+    const styleId = "eqqo-language-selector-keyframes";
+    if (!document.getElementById(styleId)) {
+      const styleSheet = document.createElement("style");
+      styleSheet.id = styleId;
+      styleSheet.textContent = `
+        @keyframes eqqo-spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes eqqo-dropdown-enter {
+          0% {
+            opacity: 0;
+            transform: translateY(-8px) scale(0.96);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+        
+        @keyframes eqqo-dropdown-enter-above {
+          0% {
+            opacity: 0;
+            transform: translateY(8px) scale(0.96);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+          }
+        }
+      `;
+      document.head.appendChild(styleSheet);
+    }
+  }, []);
+
   const colors = {
     light: {
       buttonBg: "#ffffff",
@@ -174,6 +211,8 @@ export function LanguageSelector({
       : languages
   );
 
+  const currentLanguageData = LANGUAGE_DATA[currentLanguage];
+
   return (
     <div
       ref={dropdownRef}
@@ -186,90 +225,115 @@ export function LanguageSelector({
           'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
     >
-      <button
-        onClick={() => !isLoading && setIsOpen(!isOpen)}
-        disabled={isLoading}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: "48px",
-          height: "48px",
-          padding: 0,
-          backgroundColor: theme.buttonBg,
-          border: `1.5px solid ${theme.buttonBorder}`,
-          borderRadius: "50%",
-          cursor: isLoading ? "not-allowed" : "pointer",
-          transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
-          outline: "none",
-          opacity: isLoading ? 0.6 : 1,
-          boxShadow: isOpen ? theme.buttonShadowOpen : theme.buttonShadow,
-          WebkitTapHighlightColor: "transparent",
-        }}
-        aria-haspopup="listbox"
-        aria-expanded={isOpen}
-        aria-label="Select language"
-        onMouseEnter={(e) => {
-          if (!isLoading && !isOpen) {
-            e.currentTarget.style.boxShadow = theme.buttonShadowHover;
-            e.currentTarget.style.transform = "scale(1.05)";
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!isOpen) {
-            e.currentTarget.style.boxShadow = theme.buttonShadow;
-          }
-          e.currentTarget.style.transform = "scale(1)";
-        }}
-        onFocus={(e) => {
-          e.currentTarget.style.outline = "none";
-        }}
-      >
-        {isLoading ? (
-          <span
+      <div style={{ position: "relative", display: "inline-block" }}>
+        <button
+          onClick={() => !isLoading && setIsOpen(!isOpen)}
+          disabled={isLoading}
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            width: "48px",
+            height: "48px",
+            padding: 0,
+            backgroundColor: theme.buttonBg,
+            border: `1.5px solid ${theme.buttonBorder}`,
+            borderRadius: "50%",
+            cursor: isLoading ? "not-allowed" : "pointer",
+            transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
+            outline: "none",
+            opacity: isLoading ? 0.6 : 1,
+            boxShadow: isOpen ? theme.buttonShadowOpen : theme.buttonShadow,
+            WebkitTapHighlightColor: "transparent",
+          }}
+          aria-haspopup="listbox"
+          aria-expanded={isOpen}
+          aria-label="Select language"
+          onMouseEnter={(e) => {
+            if (!isLoading && !isOpen) {
+              e.currentTarget.style.boxShadow = theme.buttonShadowHover;
+              e.currentTarget.style.transform = "scale(1.05)";
+            }
+          }}
+          onMouseLeave={(e) => {
+            if (!isOpen) {
+              e.currentTarget.style.boxShadow = theme.buttonShadow;
+            }
+            e.currentTarget.style.transform = "scale(1)";
+          }}
+          onFocus={(e) => {
+            e.currentTarget.style.outline = "none";
+          }}
+        >
+          {isLoading ? (
+            <span
+              style={{
+                display: "inline-block",
+                width: "20px",
+                height: "20px",
+                border: `2px solid ${theme.spinnerBorder}`,
+                borderTop: `2px solid ${theme.spinnerTop}`,
+                borderRadius: "50%",
+                animation: "eqqo-spin 0.6s linear infinite",
+              }}
+            />
+          ) : (
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              style={{
+                color: theme.iconColor,
+              }}
+            >
+              <circle
+                cx="12"
+                cy="12"
+                r="9"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M12 3c2.5 3 2.5 6 2.5 9s0 6-2.5 9M12 3c-2.5 3-2.5 6-2.5 9s0 6 2.5 9M3.5 12h17"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M6 6.5c2 1 4 1.5 6 1.5s4-.5 6-1.5M6 17.5c2-1 4-1.5 6-1.5s4 .5 6 1.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+              />
+            </svg>
+          )}
+        </button>
+
+        {!isLoading && currentLanguageData && (
+          <div
             style={{
-              display: "inline-block",
-              width: "20px",
-              height: "20px",
-              border: `2px solid ${theme.spinnerBorder}`,
-              borderTop: `2px solid ${theme.spinnerTop}`,
+              position: "absolute",
+              top: "-4px",
+              right: "-4px",
+              width: "26px",
+              height: "26px",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: "14px",
+              backgroundColor: theme.buttonBg,
+              border: `1.5px solid ${theme.buttonBorder}`,
               borderRadius: "50%",
-              animation: "eqqo-spin 0.6s linear infinite",
-            }}
-          />
-        ) : (
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            style={{
-              color: theme.iconColor,
+              boxShadow: theme.buttonShadow,
+              pointerEvents: "none",
             }}
           >
-            <circle
-              cx="12"
-              cy="12"
-              r="9"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M12 3c2.5 3 2.5 6 2.5 9s0 6-2.5 9M12 3c-2.5 3-2.5 6-2.5 9s0 6 2.5 9M3.5 12h17"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-            <path
-              d="M6 6.5c2 1 4 1.5 6 1.5s4-.5 6-1.5M6 17.5c2-1 4-1.5 6-1.5s4 .5 6 1.5"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
+            {currentLanguageData.emoji}
+          </div>
         )}
-      </button>
+      </div>
 
       {isOpen && (
         <div
@@ -455,41 +519,4 @@ export function LanguageSelector({
       )}
     </div>
   );
-}
-
-if (typeof document !== "undefined") {
-  const styleId = "eqqo-language-selector-keyframes";
-  if (!document.getElementById(styleId)) {
-    const styleSheet = document.createElement("style");
-    styleSheet.id = styleId;
-    styleSheet.textContent = `
-      @keyframes eqqo-spin {
-        0% { transform: rotate(0deg); }
-        100% { transform: rotate(360deg); }
-      }
-      
-      @keyframes eqqo-dropdown-enter {
-        0% {
-          opacity: 0;
-          transform: translateY(-8px) scale(0.96);
-        }
-        100% {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-      
-      @keyframes eqqo-dropdown-enter-above {
-        0% {
-          opacity: 0;
-          transform: translateY(8px) scale(0.96);
-        }
-        100% {
-          opacity: 1;
-          transform: translateY(0) scale(1);
-        }
-      }
-    `;
-    document.head.appendChild(styleSheet);
-  }
 }
