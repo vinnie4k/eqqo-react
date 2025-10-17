@@ -54,7 +54,6 @@ Customize the appearance with props:
 ```tsx
 <LanguageSelector
   languages={["en", "es"]}
-  showIcons={true}
   textStyle="abbreviated"
   variant="searchable"
   className="my-custom-class"
@@ -74,10 +73,10 @@ function LanguageSwitcher() {
   return (
     <div>
       <button onClick={() => switchLanguage("es")} disabled={isLoading}>
-        🇪🇸 Spanish
+        Spanish
       </button>
       <button onClick={() => switchLanguage("en")} disabled={isLoading}>
-        🇺🇸 English
+        English
       </button>
     </div>
   );
@@ -163,27 +162,22 @@ A ready-to-use language selector component with dropdown UI. Includes loading st
 | Prop        | Type                         | Default        | Description                             |
 | ----------- | ---------------------------- | -------------- | --------------------------------------- |
 | `languages` | `string[]`                   | `["en", "es"]` | Array of language codes to display      |
-| `showIcons` | `boolean`                    | `false`        | Show flag emojis next to language names |
 | `textStyle` | `"abbreviated" \| "default"` | `"default"`    | Display style: "EN" vs "English"        |
 | `variant`   | `"default" \| "searchable"`  | `"default"`    | Dropdown variant: simple or with search |
 | `className` | `string`                     | `""`           | Additional CSS class for custom styling |
 
 #### Examples
 
-**Default variant with icons:**
+**Default variant:**
 
 ```tsx
-<LanguageSelector languages={["en", "es"]} showIcons={true} />
+<LanguageSelector languages={["en", "es"]} />
 ```
 
 **Searchable variant with abbreviated text:**
 
 ```tsx
-<LanguageSelector
-  variant="searchable"
-  textStyle="abbreviated"
-  showIcons={true}
-/>
+<LanguageSelector variant="searchable" textStyle="abbreviated" />
 ```
 
 **Custom styling with Tailwind:**
@@ -267,8 +261,8 @@ A React element that prevents the text from being translated.
 
 eqqo-react currently supports 2 languages:
 
-- 🇺🇸 English (en)
-- 🇪🇸 Spanish (es)
+- English (en)
+- Spanish (es)
 - More coming soon!
 
 ## Customization

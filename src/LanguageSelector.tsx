@@ -5,7 +5,6 @@ import { useTranslation } from "./TranslatorProvider";
 
 export interface LanguageSelectorProps {
   languages?: string[];
-  showIcons?: boolean;
   textStyle?: "abbreviated" | "default";
   className?: string;
   variant?: "default" | "searchable";
@@ -13,17 +12,13 @@ export interface LanguageSelectorProps {
   appearance?: "light" | "dark";
 }
 
-const LANGUAGE_DATA: Record<
-  string,
-  { emoji: string; full: string; abbreviated: string }
-> = {
-  en: { emoji: "🇬🇧", full: "English", abbreviated: "EN" },
-  es: { emoji: "🇪🇸", full: "Spanish", abbreviated: "ES" },
+const LANGUAGE_DATA: Record<string, { full: string; abbreviated: string }> = {
+  en: { full: "English", abbreviated: "EN" },
+  es: { full: "Spanish", abbreviated: "ES" },
 };
 
 export function LanguageSelector({
   languages = ["en", "es"],
-  showIcons = false,
   textStyle = "default",
   className = "",
   variant = "default",
@@ -182,8 +177,7 @@ export function LanguageSelector({
     const data = LANGUAGE_DATA[lang];
     if (!data) return lang;
 
-    const text = textStyle === "abbreviated" ? data.abbreviated : data.full;
-    return showIcons ? `${data.emoji}   ${text}` : text;
+    return textStyle === "abbreviated" ? data.abbreviated : data.full;
   };
 
   const getOrderedLanguages = (langs: string[]) => {
@@ -317,20 +311,23 @@ export function LanguageSelector({
               position: "absolute",
               top: "-4px",
               right: "-4px",
-              width: "26px",
+              minWidth: "26px",
               height: "26px",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              fontSize: "14px",
+              fontSize: "11px",
+              fontWeight: 600,
+              color: theme.textPrimary,
               backgroundColor: theme.buttonBg,
               border: `1.5px solid ${theme.buttonBorder}`,
-              borderRadius: "50%",
+              borderRadius: "13px",
               boxShadow: theme.buttonShadow,
               pointerEvents: "none",
+              padding: "0 6px",
             }}
           >
-            {currentLanguageData.emoji}
+            {currentLanguageData.abbreviated}
           </div>
         )}
       </div>
