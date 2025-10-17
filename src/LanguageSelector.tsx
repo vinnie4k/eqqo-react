@@ -14,7 +14,7 @@ export interface LanguageSelectorProps {
 
 const LANGUAGE_DATA: Record<string, { full: string; abbreviated: string }> = {
   en: { full: "English", abbreviated: "EN" },
-  es: { full: "Spanish", abbreviated: "ES" },
+  es: { full: "Español", abbreviated: "ES" },
 };
 
 export function LanguageSelector({

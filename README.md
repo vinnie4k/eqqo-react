@@ -73,7 +73,7 @@ function LanguageSwitcher() {
   return (
     <div>
       <button onClick={() => switchLanguage("es")} disabled={isLoading}>
-        Spanish
+        Español
       </button>
       <button onClick={() => switchLanguage("en")} disabled={isLoading}>
         English
@@ -262,7 +262,7 @@ A React element that prevents the text from being translated.
 eqqo-react currently supports 2 languages:
 
 - English (en)
-- Spanish (es)
+- Español (es)
 - More coming soon!
 
 ## Customization
@@ -304,7 +304,7 @@ function CustomLanguageSelector() {
         {currentLanguage === "en" ? "✓" : ""} English
       </button>
       <button onClick={() => switchLanguage("es")} disabled={isLoading}>
-        {currentLanguage === "es" ? "✓" : ""} Spanish
+        {currentLanguage === "es" ? "✓" : ""} Español
       </button>
     </div>
   );
@@ -356,7 +356,7 @@ function LanguageButton() {
   return (
     <div>
       <button onClick={() => handleSwitch("es")} disabled={isLoading}>
-        Translate to Spanish
+        Translate to Español
       </button>
       {error && <p style={{ color: "red" }}>{error}</p>}
     </div>

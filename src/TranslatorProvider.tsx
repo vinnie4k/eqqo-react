@@ -256,7 +256,7 @@ export function TranslatorProvider({
  *         onClick={() => switchLanguage('es')}
  *         disabled={isLoading}
  *       >
- *         Spanish
+ *         Español
  *       </button>
  *     </div>
  *   );
