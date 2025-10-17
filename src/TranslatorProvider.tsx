@@ -65,7 +65,7 @@ export function TranslatorProvider({
           );
 
           const response = await fetch(
-            "https://ekko-translate.b-vinhan01.workers.dev/api/v1/translate/client",
+            "https://eqqo-translate.b-vinhan01.workers.dev/api/v1/translate/client",
             {
               method: "POST",
               headers: {

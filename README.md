@@ -1,15 +1,15 @@
-# ekko-react
+# eqqo-react
 
 Translate your React app into any language with a single line of code. No code changes, no i18n files, no hassle. Just wrap your app and switch languages on the fly, powered by AI.
 
 ## Installation
 
 ```bash
-npm install ekko-react
+npm install eqqo-react
 # or
-yarn add ekko-react
+yarn add eqqo-react
 # or
-pnpm add ekko-react
+pnpm add eqqo-react
 ```
 
 **Note:** The `LanguageSelector` component works out of the box with inline styles. No CSS framework required! However, you can optionally customize it with Tailwind CSS or your own `className`.
@@ -19,7 +19,7 @@ pnpm add ekko-react
 ### 1. Wrap Your App
 
 ```tsx
-import { TranslatorProvider } from "ekko-react";
+import { TranslatorProvider } from "eqqo-react";
 
 function App() {
   return (
@@ -37,7 +37,7 @@ function App() {
 The easiest way to add language switching is with the pre-built `LanguageSelector` component:
 
 ```tsx
-import { LanguageSelector } from "ekko-react";
+import { LanguageSelector } from "eqqo-react";
 
 function App() {
   return (
@@ -66,7 +66,7 @@ Customize the appearance with props:
 For custom UI, use the `useTranslation` hook:
 
 ```tsx
-import { useTranslation } from "ekko-react";
+import { useTranslation } from "eqqo-react";
 
 function LanguageSwitcher() {
   const { switchLanguage, currentLanguage, isLoading } = useTranslation();
@@ -96,7 +96,7 @@ Wrap your app with this component to enable translations.
 
 | Prop              | Type        | Required | Description                                                   |
 | ----------------- | ----------- | -------- | ------------------------------------------------------------- |
-| `publicKey`       | string      | ✅ Yes   | Your Ekko public API key                                      |
+| `publicKey`       | string      | ✅ Yes   | Your Eqqo public API key                                      |
 | `defaultLanguage` | string      | ✅ Yes   | The language of your original content (e.g., "en")            |
 | `children`        | ReactNode   | ✅ Yes   | Your app components                                           |
 | `rootElement`     | HTMLElement | ❌ No    | Custom root element to translate. Defaults to `document.body` |
@@ -182,7 +182,7 @@ function LanguageMenu() {
 
 ## Supported Languages
 
-ekko-react currently supports 2 languages:
+eqqo-react currently supports 2 languages:
 
 - 🇺🇸 English (en)
 - 🇪🇸 Spanish (es)

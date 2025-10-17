@@ -234,7 +234,7 @@ export function LanguageSelector({
               border: `2px solid ${theme.spinnerBorder}`,
               borderTop: `2px solid ${theme.spinnerTop}`,
               borderRadius: "50%",
-              animation: "ekko-spin 0.6s linear infinite",
+              animation: "eqqo-spin 0.6s linear infinite",
             }}
           />
         ) : (
@@ -289,8 +289,8 @@ export function LanguageSelector({
             overflow: "hidden",
             animation:
               dropdownPosition === "below"
-                ? "ekko-dropdown-enter 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards"
-                : "ekko-dropdown-enter-above 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards",
+                ? "eqqo-dropdown-enter 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards"
+                : "eqqo-dropdown-enter-above 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards",
             transformOrigin:
               dropdownPosition === "below"
                 ? isAtRight
@@ -458,17 +458,17 @@ export function LanguageSelector({
 }
 
 if (typeof document !== "undefined") {
-  const styleId = "ekko-language-selector-keyframes";
+  const styleId = "eqqo-language-selector-keyframes";
   if (!document.getElementById(styleId)) {
     const styleSheet = document.createElement("style");
     styleSheet.id = styleId;
     styleSheet.textContent = `
-      @keyframes ekko-spin {
+      @keyframes eqqo-spin {
         0% { transform: rotate(0deg); }
         100% { transform: rotate(360deg); }
       }
       
-      @keyframes ekko-dropdown-enter {
+      @keyframes eqqo-dropdown-enter {
         0% {
           opacity: 0;
           transform: translateY(-8px) scale(0.96);
@@ -479,7 +479,7 @@ if (typeof document !== "undefined") {
         }
       }
       
-      @keyframes ekko-dropdown-enter-above {
+      @keyframes eqqo-dropdown-enter-above {
         0% {
           opacity: 0;
           transform: translateY(8px) scale(0.96);
