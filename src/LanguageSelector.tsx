@@ -512,6 +512,39 @@ export function LanguageSelector({
               </div>
             )}
           </div>
+
+          <div
+            style={{
+              padding: "8px 12px",
+              borderTop: `1px solid ${theme.searchBorder}`,
+              textAlign: "center",
+              fontSize: "12px",
+              color: theme.textTertiary,
+            }}
+          >
+            Powered by{" "}
+            <a
+              href="https://eqqo.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                color: theme.textSecondary,
+                textDecoration: "none",
+                fontWeight: 500,
+                transition: "color 0.15s cubic-bezier(0.4, 0, 0.2, 1)",
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.color = theme.textPrimary;
+                e.currentTarget.style.textDecoration = "underline";
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.color = theme.textSecondary;
+                e.currentTarget.style.textDecoration = "none";
+              }}
+            >
+              Eqqo
+            </a>
+          </div>
         </div>
       )}
     </div>
