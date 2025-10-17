@@ -86,6 +86,51 @@ function LanguageSwitcher() {
 
 That's it! Your entire app will automatically translate when users switch languages.
 
+## Excluding Content from Translation
+
+Sometimes you need to prevent certain text from being translated (like brand names, code snippets, or proper nouns). eqqo-react provides two ways to mark content as "do not translate":
+
+### Using the `dnt()` function
+
+The `dnt()` function is a quick way to mark inline text:
+
+```tsx
+import { dnt } from "eqqo-react";
+
+function App() {
+  return (
+    <div>
+      <h1>Welcome to {dnt("MyBrand")}</h1>
+      <p>Use the command {dnt("npm install")} to get started</p>
+    </div>
+  );
+}
+```
+
+### Using the `<NoTranslate>` Component
+
+For larger blocks of content, use the `NoTranslate` component:
+
+```tsx
+import { NoTranslate } from "eqqo-react";
+
+function App() {
+  return (
+    <div>
+      <h1>Welcome to our app</h1>
+      <NoTranslate>
+        <pre>
+          <code>const greeting = "Hello, World!"; console.log(greeting);</code>
+        </pre>
+      </NoTranslate>
+      <p>This text will be translated normally</p>
+    </div>
+  );
+}
+```
+
+**Note:** Any content wrapped in `dnt()` or `<NoTranslate>` will remain in its original form regardless of the selected language.
+
 ## API Reference
 
 ### `<TranslatorProvider>`
@@ -178,6 +223,44 @@ function LanguageMenu() {
     </select>
   );
 }
+```
+
+### `<NoTranslate>`
+
+Component that prevents its children from being translated.
+
+#### Props
+
+| Prop       | Type      | Required | Description                         |
+| ---------- | --------- | -------- | ----------------------------------- |
+| `children` | ReactNode | ✅ Yes   | Content to exclude from translation |
+
+#### Example
+
+```tsx
+<NoTranslate>
+  <div>This content will not be translated</div>
+</NoTranslate>
+```
+
+### `dnt()`
+
+Helper function that wraps text in a component to exclude it from translation.
+
+#### Parameters
+
+| Parameter | Type   | Description                          |
+| --------- | ------ | ------------------------------------ |
+| `text`    | string | The text to exclude from translation |
+
+#### Returns
+
+A React element that prevents the text from being translated.
+
+#### Example
+
+```tsx
+<p>Welcome to {dnt("GitHub")} - the world's leading platform</p>
 ```
 
 ## Supported Languages

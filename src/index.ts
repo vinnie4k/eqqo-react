@@ -8,3 +8,6 @@ export type {
 
 export { LanguageSelector } from "./LanguageSelector";
 export type { LanguageSelectorProps } from "./LanguageSelector";
+
+export { dnt, NoTranslate } from "./NoTranslate";
+export type { NoTranslateProps } from "./NoTranslate";

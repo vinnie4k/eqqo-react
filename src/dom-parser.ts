@@ -22,6 +22,14 @@ export function extractTextNodes(rootNode: Node): Text[] {
         return NodeFilter.FILTER_REJECT;
       }
 
+      let element: HTMLElement | null = parent;
+      while (element) {
+        if (element.getAttribute("data-no-translate") === "true") {
+          return NodeFilter.FILTER_REJECT;
+        }
+        element = element.parentElement;
+      }
+
       const nodeValue = textNode.nodeValue;
       if (!nodeValue || /^\s*$/.test(nodeValue)) {
         return NodeFilter.FILTER_REJECT;
