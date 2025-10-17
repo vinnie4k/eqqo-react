@@ -5,3 +5,6 @@ export type {
   TranslationContextValue,
   TranslatorProviderProps,
 } from "./TranslatorProvider";
+
+export { LanguageSelector } from "./LanguageSelector";
+export type { LanguageSelectorProps } from "./LanguageSelector";

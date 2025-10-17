@@ -12,6 +12,8 @@ yarn add ekko-react
 pnpm add ekko-react
 ```
 
+**Note:** The `LanguageSelector` component works out of the box with inline styles. No CSS framework required! However, you can optionally customize it with Tailwind CSS or your own `className`.
+
 ## Quick Start
 
 ### 1. Wrap Your App
@@ -30,7 +32,38 @@ function App() {
 
 ### 2. Add a Language Switcher
 
-Use the `useTranslation` hook anywhere in your app to switch languages:
+#### Option A: Use the Built-in LanguageSelector Component (Recommended)
+
+The easiest way to add language switching is with the pre-built `LanguageSelector` component:
+
+```tsx
+import { LanguageSelector } from "ekko-react";
+
+function App() {
+  return (
+    <div>
+      <LanguageSelector />
+      <YourContent />
+    </div>
+  );
+}
+```
+
+Customize the appearance with props:
+
+```tsx
+<LanguageSelector
+  languages={["en", "es"]}
+  showIcons={true}
+  textStyle="abbreviated"
+  variant="searchable"
+  className="my-custom-class"
+/>
+```
+
+#### Option B: Build Your Own with useTranslation Hook
+
+For custom UI, use the `useTranslation` hook:
 
 ```tsx
 import { useTranslation } from "ekko-react";
@@ -43,12 +76,6 @@ function LanguageSwitcher() {
       <button onClick={() => switchLanguage("es")} disabled={isLoading}>
         🇪🇸 Spanish
       </button>
-      <button onClick={() => switchLanguage("fr")} disabled={isLoading}>
-        🇫🇷 French
-      </button>
-      <button onClick={() => switchLanguage("ja")} disabled={isLoading}>
-        🇯🇵 Japanese
-      </button>
       <button onClick={() => switchLanguage("en")} disabled={isLoading}>
         🇺🇸 English
       </button>
@@ -57,7 +84,7 @@ function LanguageSwitcher() {
 }
 ```
 
-That's it! Your entire app will automatically translate when users click a button.
+That's it! Your entire app will automatically translate when users switch languages.
 
 ## API Reference
 
@@ -81,6 +108,46 @@ Wrap your app with this component to enable translations.
   <App />
 </TranslatorProvider>
 ```
+
+### `<LanguageSelector>`
+
+A ready-to-use language selector component with dropdown UI. Includes loading states, searchable variant, and customizable styling.
+
+#### Props
+
+| Prop        | Type                         | Default        | Description                             |
+| ----------- | ---------------------------- | -------------- | --------------------------------------- |
+| `languages` | `string[]`                   | `["en", "es"]` | Array of language codes to display      |
+| `showIcons` | `boolean`                    | `false`        | Show flag emojis next to language names |
+| `textStyle` | `"abbreviated" \| "default"` | `"default"`    | Display style: "EN" vs "English"        |
+| `variant`   | `"default" \| "searchable"`  | `"default"`    | Dropdown variant: simple or with search |
+| `className` | `string`                     | `""`           | Additional CSS class for custom styling |
+
+#### Examples
+
+**Default variant with icons:**
+
+```tsx
+<LanguageSelector languages={["en", "es"]} showIcons={true} />
+```
+
+**Searchable variant with abbreviated text:**
+
+```tsx
+<LanguageSelector
+  variant="searchable"
+  textStyle="abbreviated"
+  showIcons={true}
+/>
+```
+
+**Custom styling with Tailwind:**
+
+```tsx
+<LanguageSelector className="shadow-xl" languages={["en", "es"]} />
+```
+
+You can override any of the default Tailwind classes by passing your own `className`.
 
 ### `useTranslation()`
 
@@ -108,10 +175,6 @@ function LanguageMenu() {
     >
       <option value="en">English</option>
       <option value="es">Español</option>
-      <option value="fr">Français</option>
-      <option value="de">Deutsch</option>
-      <option value="ja">日本語</option>
-      <option value="zh">中文</option>
     </select>
   );
 }
@@ -125,6 +188,52 @@ ekko-react currently supports 2 languages:
 - 🇪🇸 Spanish (es)
 - More coming soon!
 
+## Customization
+
+The `LanguageSelector` component works out of the box with built-in styles. You can customize it by passing a `className` prop with your own CSS classes (Tailwind, CSS modules, or plain CSS):
+
+### With Tailwind CSS
+
+```tsx
+<LanguageSelector
+  className="shadow-2xl ring-2 ring-blue-500"
+  languages={["en", "es"]}
+/>
+```
+
+### With Custom CSS
+
+```tsx
+<LanguageSelector className="my-custom-selector" languages={["en", "es"]} />
+```
+
+```css
+.my-custom-selector {
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+```
+
+### Build Your Own UI
+
+If you need complete control, build your own UI using the `useTranslation` hook:
+
+```tsx
+function CustomLanguageSelector() {
+  const { switchLanguage, currentLanguage, isLoading } = useTranslation();
+
+  return (
+    <div>
+      <button onClick={() => switchLanguage("en")} disabled={isLoading}>
+        {currentLanguage === "en" ? "✓" : ""} English
+      </button>
+      <button onClick={() => switchLanguage("es")} disabled={isLoading}>
+        {currentLanguage === "es" ? "✓" : ""} Spanish
+      </button>
+    </div>
+  );
+}
+```
+
 ## Features
 
 - ✅ **Zero Configuration** - Just wrap and go
@@ -135,6 +244,7 @@ ekko-react currently supports 2 languages:
 - ✅ **TypeScript Support** - Full type definitions included
 - ✅ **SSR Safe** - Works with Next.js, Remix, and other SSR frameworks
 - ✅ **Framework Agnostic** - Works with any React setup
+- ✅ **Styled & Ready** - Pre-built component that works out of the box, customizable with any CSS
 
 ## Framework Support
 
