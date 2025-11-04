@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslation } from "./TranslatorProvider";
+import { useTranslation } from "../providers/TranslatorProvider";
 
 export interface LanguageSelectorProps {
   languages?: string[];
@@ -22,12 +22,14 @@ export function LanguageSelector({
   textStyle = "default",
   className = "",
   variant = "default",
-  position,
+  position = "topRight",
   appearance = "light",
 }: LanguageSelectorProps) {
   const { switchLanguage, currentLanguage, isLoading } = useTranslation();
+
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
   const dropdownRef = useRef<HTMLDivElement>(null);
   const initialLanguageRef = useRef(currentLanguage);
 

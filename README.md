@@ -1,6 +1,6 @@
 # eqqo-react
 
-Translate your React app into any language with a single line of code. No code changes, no i18n files, no hassle. Just wrap your app and switch languages on the fly, powered by AI.
+Translate your React app into any language with a few lines of code. No code changes, no i18n files, no hassle. Just wrap your app and switch languages on the fly, powered by AI.
 
 ## Installation
 
@@ -32,7 +32,7 @@ function App() {
 
 ### 2. Add a Language Switcher
 
-#### Option A: Use the Built-in LanguageSelector Component (Recommended)
+#### Option A: Use the Built-in LanguageSelector Component
 
 The easiest way to add language switching is with the pre-built `LanguageSelector` component:
 
@@ -87,7 +87,7 @@ That's it! Your entire app will automatically translate when users switch langua
 
 ## Excluding Content from Translation
 
-Sometimes you need to prevent certain text from being translated (like brand names, code snippets, or proper nouns). eqqo-react provides two ways to mark content as "do not translate":
+Sometimes you need to prevent certain text from being translated (like brand names, code snippets, or proper nouns). Eqqo provides two ways to mark content as "do not translate":
 
 ### Using the `dnt()` function
 

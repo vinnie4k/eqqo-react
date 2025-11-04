@@ -1,13 +1,16 @@
 "use client";
 
-export { TranslatorProvider, useTranslation } from "./TranslatorProvider";
+export {
+  TranslatorProvider,
+  useTranslation,
+} from "./providers/TranslatorProvider";
 export type {
   TranslationContextValue,
   TranslatorProviderProps,
-} from "./TranslatorProvider";
+} from "./providers/TranslatorProvider";
 
-export { LanguageSelector } from "./LanguageSelector";
-export type { LanguageSelectorProps } from "./LanguageSelector";
+export { LanguageSelector } from "./components/LanguageSelector";
+export type { LanguageSelectorProps } from "./components/LanguageSelector";
 
-export { dnt, NoTranslate } from "./NoTranslate";
-export type { NoTranslateProps } from "./NoTranslate";
+export { dnt, NoTranslate } from "./components/NoTranslate";
+export type { NoTranslateProps } from "./components/NoTranslate";

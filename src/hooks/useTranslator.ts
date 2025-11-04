@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { extractTextNodes } from "./dom-parser";
+import { extractTextNodes } from "../utils/dom-parser";
 
 export interface TranslatorResult {
   textNodes: Text[];

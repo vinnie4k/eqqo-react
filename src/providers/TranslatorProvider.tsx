@@ -1,0 +1,190 @@
+"use client";
+
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from "react";
+import { useTranslator } from "../hooks/useTranslator";
+import {
+  fetchTranslation,
+  getLanguageFromStorage,
+  getUniqueTexts,
+  saveLanguageToStorage,
+} from "../utils/translation-helpers";
+
+export interface TranslationContextValue {
+  switchLanguage: (lang: string) => Promise<void>;
+  currentLanguage: string;
+  isLoading: boolean;
+}
+
+const TranslationContext = createContext<TranslationContextValue | undefined>(
+  undefined
+);
+
+export interface TranslatorProviderProps {
+  publicKey: string;
+  defaultLanguage: string;
+  children: React.ReactNode;
+  rootElement?: HTMLElement;
+}
+
+/**
+ * Provider component that enables translation functionality for all child components.
+ * Wrap your app with this component and provide your API configuration.
+ *
+ * @example
+ * ```tsx
+ * <TranslatorProvider publicKey="your-public-key" defaultLanguage="en">
+ *   <App />
+ * </TranslatorProvider>
+ * ```
+ */
+export function TranslatorProvider({
+  publicKey,
+  defaultLanguage,
+  children,
+  rootElement,
+}: TranslatorProviderProps) {
+  const [currentLanguage, setCurrentLanguage] = useState(defaultLanguage);
+  const [isLoading, setIsLoading] = useState(false);
+  const [hasInitialized, setHasInitialized] = useState(false);
+
+  const { textNodes, replaceNodesText, restoreOriginalText } =
+    useTranslator(rootElement);
+
+  useEffect(() => {
+    const stored = getLanguageFromStorage();
+    if (stored && stored !== defaultLanguage) {
+      setCurrentLanguage(stored);
+    }
+  }, [defaultLanguage]);
+
+  const translateTexts = useCallback(
+    async (targetLang: string): Promise<void> => {
+      const uniqueTexts = getUniqueTexts(textNodes);
+      if (uniqueTexts.length === 0) {
+        return;
+      }
+
+      const translationMap = await fetchTranslation(
+        publicKey,
+        defaultLanguage,
+        targetLang,
+        uniqueTexts
+      );
+
+      replaceNodesText(translationMap);
+    },
+    [publicKey, defaultLanguage, textNodes, replaceNodesText]
+  );
+
+  const switchLanguage = useCallback(
+    async (lang: string): Promise<void> => {
+      if (lang === currentLanguage) {
+        return;
+      }
+
+      setIsLoading(true);
+
+      try {
+        if (lang === defaultLanguage) {
+          restoreOriginalText();
+        } else {
+          await translateTexts(lang);
+        }
+
+        setCurrentLanguage(lang);
+        saveLanguageToStorage(lang);
+      } catch (error) {
+        if (error instanceof TypeError && error.message === "Failed to fetch") {
+          throw new Error(
+            "Error translating text. Please check your API key, allowed origins, and supported languages."
+          );
+        }
+        throw error;
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [currentLanguage, defaultLanguage, restoreOriginalText, translateTexts]
+  );
+
+  useEffect(() => {
+    const performInitialTranslation = async () => {
+      if (
+        !hasInitialized &&
+        currentLanguage !== defaultLanguage &&
+        textNodes.length > 0
+      ) {
+        setIsLoading(true);
+        setHasInitialized(true);
+
+        try {
+          await translateTexts(currentLanguage);
+        } catch (error) {
+          console.error("Error performing initial translation:", error);
+        } finally {
+          setIsLoading(false);
+        }
+      }
+    };
+
+    performInitialTranslation();
+  }, [
+    hasInitialized,
+    currentLanguage,
+    defaultLanguage,
+    textNodes.length,
+    translateTexts,
+  ]);
+
+  return (
+    <TranslationContext.Provider
+      value={{ switchLanguage, currentLanguage, isLoading }}
+    >
+      {children}
+    </TranslationContext.Provider>
+  );
+}
+
+/**
+ * Hook to access translation functionality from any child component.
+ * Must be used within a TranslatorProvider component.
+ *
+ * @returns An object containing the switchLanguage function, current language, and loading state
+ * @throws Error if used outside of TranslatorProvider
+ *
+ * @example
+ * ```tsx
+ * function LanguageSwitcher() {
+ *   const { switchLanguage, currentLanguage, isLoading } = useTranslation();
+ *
+ *   return (
+ *     <div>
+ *       <p>Current: {currentLanguage}</p>
+ *       <button
+ *         onClick={() => switchLanguage('es')}
+ *         disabled={isLoading}
+ *       >
+ *         Español
+ *       </button>
+ *     </div>
+ *   );
+ * }
+ * ```
+ */
+export function useTranslation(): TranslationContextValue {
+  const context = useContext(TranslationContext);
+
+  if (!context) {
+    throw new Error(
+      "useTranslation must be used within a TranslatorProvider component"
+    );
+  }
+
+  return context;
+}
