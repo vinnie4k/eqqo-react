@@ -11,6 +11,7 @@ export interface TranslatorResult {
     groupTranslationMap?: Map<string, string>
   ) => void;
   restoreOriginalText: () => void;
+  getOriginalGroupTexts: () => string[];
 }
 
 /**
@@ -25,6 +26,8 @@ export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
   const [groups, setGroups] = useState<TextNodeGroup[]>([]);
   const originalTexts = useRef(new Map<Text, string>());
   const originalGroups = useRef(new Map<string, TextNodeGroup>());
+  const originalGroupTextValues = useRef(new Map<string, string[]>());
+  const originalGroupWordCounts = useRef(new Map<string, number[]>());
   const observerRef = useRef<MutationObserver | null>(null);
 
   useEffect(() => {
@@ -63,6 +66,24 @@ export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
             ...group,
             textNodes: [...group.textNodes],
           });
+          const textValues = group.textNodes.map((node) => {
+            const nodeValue = node.nodeValue || "";
+            if (nodeValue && !originalTexts.current.has(node)) {
+              originalTexts.current.set(node, nodeValue);
+            }
+            return nodeValue;
+          });
+          originalGroupTextValues.current.set(group.id, textValues);
+          originalGroupWordCounts.current.set(
+            group.id,
+            textValues.map(
+              (text) =>
+                text
+                  .trim()
+                  .split(/\s+/)
+                  .filter((w) => w.length > 0).length
+            )
+          );
         });
 
         return result.groups;
@@ -108,76 +129,107 @@ export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
 
     if (groupTranslationMap) {
       groups.forEach((group) => {
-        const translatedText = groupTranslationMap.get(group.combinedText);
+        const originalGroup = originalGroups.current.get(group.id);
+        if (!originalGroup) {
+          return;
+        }
+        const translatedText = groupTranslationMap.get(
+          originalGroup.combinedText
+        );
         if (translatedText !== undefined) {
-          const originalGroup = originalGroups.current.get(group.id);
-          if (originalGroup) {
-            const originalWords = originalGroup.combinedText
-              .trim()
-              .split(/\s+/)
-              .filter((w) => w.length > 0);
-            const translatedWords = translatedText
-              .trim()
-              .split(/\s+/)
-              .filter((w) => w.length > 0);
+          const originalWordCounts =
+            originalGroupWordCounts.current.get(group.id) || [];
+          const totalOriginalWords = originalWordCounts.reduce(
+            (sum: number, count: number) => sum + count,
+            0
+          );
+          const translatedWords = translatedText
+            .trim()
+            .split(/\s+/)
+            .filter((w) => w.length > 0);
 
-            if (translatedWords.length === originalWords.length) {
-              group.textNodes.forEach((node, index) => {
-                if (index < translatedWords.length) {
-                  node.nodeValue = translatedWords[index];
-                }
-              });
-            } else if (translatedWords.length > 0) {
-              const wordsPerNode = Math.ceil(
-                translatedWords.length / group.textNodes.length
-              );
-              let wordIndex = 0;
-
-              group.textNodes.forEach((node, index) => {
-                if (wordIndex < translatedWords.length) {
-                  const endIndex = Math.min(
-                    wordIndex + wordsPerNode,
-                    translatedWords.length
-                  );
-                  const wordsToAssign = translatedWords.slice(
-                    wordIndex,
-                    endIndex
-                  );
-                  node.nodeValue = wordsToAssign.join(" ");
-                  wordIndex = endIndex;
-                } else {
-                  node.nodeValue = "";
-                }
-              });
-            }
+          if (totalOriginalWords === 0 || translatedWords.length === 0) {
+            return;
           }
+
+          let wordIndex = 0;
+          const nodeAssignments: number[] = [];
+          let totalAssigned = 0;
+
+          group.textNodes.forEach((node, index) => {
+            const originalWordCount = originalWordCounts[index] || 0;
+            if (originalWordCount === 0) {
+              nodeAssignments.push(0);
+              return;
+            }
+
+            const proportion = originalWordCount / totalOriginalWords;
+            const wordsForThisNode = Math.floor(
+              proportion * translatedWords.length
+            );
+            nodeAssignments.push(wordsForThisNode);
+            totalAssigned += wordsForThisNode;
+          });
+
+          let remainingWords = translatedWords.length - totalAssigned;
+          let assignmentIndex = 0;
+          while (
+            remainingWords > 0 &&
+            assignmentIndex < nodeAssignments.length
+          ) {
+            const originalWordCount =
+              originalGroupWordCounts.current.get(group.id)?.[
+                assignmentIndex
+              ] || 0;
+            if (originalWordCount > 0) {
+              nodeAssignments[assignmentIndex]++;
+              remainingWords--;
+            }
+            assignmentIndex = (assignmentIndex + 1) % nodeAssignments.length;
+          }
+
+          group.textNodes.forEach((node, index) => {
+            const wordsToTake = nodeAssignments[index] || 0;
+            if (wordsToTake > 0 && wordIndex < translatedWords.length) {
+              const endIndex = Math.min(
+                wordIndex + wordsToTake,
+                translatedWords.length
+              );
+              const wordsToAssign = translatedWords.slice(wordIndex, endIndex);
+              node.nodeValue = wordsToAssign.join(" ");
+              wordIndex = endIndex;
+            } else {
+              node.nodeValue = "";
+            }
+          });
         }
       });
     }
   };
 
   const restoreOriginalText = (): void => {
-    textNodes.forEach((node) => {
-      const originalText = originalTexts.current.get(node);
-      if (originalText !== undefined) {
+    originalTexts.current.forEach((originalText, node) => {
+      if (node.nodeValue !== originalText) {
         node.nodeValue = originalText;
-      }
-    });
-
-    groups.forEach((group) => {
-      const originalGroup = originalGroups.current.get(group.id);
-      if (originalGroup) {
-        originalGroup.textNodes.forEach((node, index) => {
-          if (index < group.textNodes.length) {
-            const originalNode = originalGroup.textNodes[index];
-            if (originalNode && originalNode.nodeValue) {
-              group.textNodes[index].nodeValue = originalNode.nodeValue;
-            }
-          }
-        });
       }
     });
   };
 
-  return { textNodes, groups, replaceNodesText, restoreOriginalText };
+  const getOriginalGroupTexts = (): string[] => {
+    return Array.from(
+      new Set(
+        Array.from(originalGroups.current.values())
+          .map((group) => group.combinedText)
+          .filter((text): text is string => text !== null && text.length > 0)
+      )
+    );
+  };
+
+  return {
+    textNodes,
+    groups,
+    replaceNodesText,
+    restoreOriginalText,
+    getOriginalGroupTexts,
+  };
 }

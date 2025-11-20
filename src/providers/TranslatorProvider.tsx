@@ -12,7 +12,6 @@ import { useTranslator } from "../hooks/useTranslator";
 import {
   fetchTranslation,
   getLanguageFromStorage,
-  getUniqueGroupTexts,
   getUniqueTexts,
   saveLanguageToStorage,
 } from "../utils/translation-helpers";
@@ -56,8 +55,13 @@ export function TranslatorProvider({
   const [hasInitialized, setHasInitialized] = useState(false);
   const previousTextNodesRef = useRef<Set<Text>>(new Set());
 
-  const { textNodes, groups, replaceNodesText, restoreOriginalText } =
-    useTranslator(rootElement);
+  const {
+    textNodes,
+    groups,
+    replaceNodesText,
+    restoreOriginalText,
+    getOriginalGroupTexts,
+  } = useTranslator(rootElement);
 
   useEffect(() => {
     const stored = getLanguageFromStorage();
@@ -69,7 +73,7 @@ export function TranslatorProvider({
   const translateTexts = useCallback(
     async (targetLang: string): Promise<void> => {
       const uniqueTexts = getUniqueTexts(textNodes);
-      const uniqueGroupTexts = getUniqueGroupTexts(groups);
+      const uniqueGroupTexts = getOriginalGroupTexts();
       const allTexts = [...uniqueTexts, ...uniqueGroupTexts];
 
       if (allTexts.length === 0) {
@@ -93,7 +97,13 @@ export function TranslatorProvider({
 
       replaceNodesText(translationMap, groupTranslationMap);
     },
-    [publicKey, defaultLanguage, textNodes, groups, replaceNodesText]
+    [
+      publicKey,
+      defaultLanguage,
+      textNodes,
+      getOriginalGroupTexts,
+      replaceNodesText,
+    ]
   );
 
   const switchLanguage = useCallback(
@@ -105,14 +115,16 @@ export function TranslatorProvider({
       setIsLoading(true);
 
       try {
+        restoreOriginalText();
+
         if (lang === defaultLanguage) {
-          restoreOriginalText();
+          setCurrentLanguage(lang);
+          saveLanguageToStorage(lang);
         } else {
           await translateTexts(lang);
+          setCurrentLanguage(lang);
+          saveLanguageToStorage(lang);
         }
-
-        setCurrentLanguage(lang);
-        saveLanguageToStorage(lang);
       } catch (error) {
         if (error instanceof TypeError && error.message === "Failed to fetch") {
           throw new Error(
@@ -174,7 +186,7 @@ export function TranslatorProvider({
       const translateNewNodes = async () => {
         try {
           const uniqueTexts = getUniqueTexts(newNodes);
-          const uniqueGroupTexts = getUniqueGroupTexts(groups);
+          const uniqueGroupTexts = getOriginalGroupTexts();
           const allTexts = [...uniqueTexts, ...uniqueGroupTexts];
 
           if (allTexts.length === 0) {
@@ -223,7 +235,7 @@ export function TranslatorProvider({
     currentLanguage,
     defaultLanguage,
     textNodes,
-    groups,
+    getOriginalGroupTexts,
     replaceNodesText,
     publicKey,
   ]);
