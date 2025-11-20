@@ -19,6 +19,7 @@ export interface TranslatorResult {
 export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
   const [textNodes, setTextNodes] = useState<Text[]>([]);
   const originalTexts = useRef(new Map<Text, string>());
+  const observerRef = useRef<MutationObserver | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") {
@@ -26,15 +27,45 @@ export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
     }
 
     const root = rootElement || document.body;
-    const nodes = extractTextNodes(root);
 
-    setTextNodes(nodes);
+    const updateTextNodes = () => {
+      const nodes = extractTextNodes(root);
 
-    nodes.forEach((node) => {
-      if (node.nodeValue) {
-        originalTexts.current.set(node, node.nodeValue);
-      }
+      setTextNodes((prevNodes) => {
+        const existingNodes = new Set(prevNodes);
+        const newNodes = nodes.filter((node) => !existingNodes.has(node));
+
+        newNodes.forEach((node) => {
+          if (node.nodeValue) {
+            originalTexts.current.set(node, node.nodeValue);
+          }
+        });
+
+        return nodes;
+      });
+    };
+
+    updateTextNodes();
+
+    if (observerRef.current) {
+      observerRef.current.disconnect();
+    }
+
+    observerRef.current = new MutationObserver(() => {
+      updateTextNodes();
     });
+
+    observerRef.current.observe(root, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+    });
+
+    return () => {
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
+    };
   }, [rootElement]);
 
   const replaceNodesText = (translationMap: Map<string, string>): void => {

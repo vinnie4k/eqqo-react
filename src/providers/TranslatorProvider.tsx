@@ -5,6 +5,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { useTranslator } from "../hooks/useTranslator";
@@ -52,6 +53,7 @@ export function TranslatorProvider({
   const [currentLanguage, setCurrentLanguage] = useState(defaultLanguage);
   const [isLoading, setIsLoading] = useState(false);
   const [hasInitialized, setHasInitialized] = useState(false);
+  const previousTextNodesRef = useRef<Set<Text>>(new Set());
 
   const { textNodes, replaceNodesText, restoreOriginalText } =
     useTranslator(rootElement);
@@ -141,6 +143,55 @@ export function TranslatorProvider({
     textNodes.length,
     translateTexts,
   ]);
+
+  useEffect(() => {
+    if (
+      !hasInitialized ||
+      currentLanguage === defaultLanguage ||
+      textNodes.length === 0
+    ) {
+      previousTextNodesRef.current = new Set(textNodes);
+      return;
+    }
+
+    const currentNodesSet = new Set(textNodes);
+    const previousNodesSet = previousTextNodesRef.current;
+    const newNodes = textNodes.filter((node) => !previousNodesSet.has(node));
+
+    if (newNodes.length > 0) {
+      const translateNewNodes = async () => {
+        try {
+          const uniqueTexts = getUniqueTexts(newNodes);
+          if (uniqueTexts.length === 0) {
+            return;
+          }
+
+          const translationMap = await fetchTranslation(
+            publicKey,
+            defaultLanguage,
+            currentLanguage,
+            uniqueTexts
+          );
+
+          newNodes.forEach((node) => {
+            const originalText = node.nodeValue;
+            if (originalText !== null && translationMap.has(originalText)) {
+              const translatedText = translationMap.get(originalText);
+              if (translatedText !== undefined) {
+                node.nodeValue = translatedText;
+              }
+            }
+          });
+        } catch (error) {
+          console.error("Error translating new nodes:", error);
+        }
+      };
+
+      translateNewNodes();
+    }
+
+    previousTextNodesRef.current = currentNodesSet;
+  }, [hasInitialized, currentLanguage, defaultLanguage, textNodes, publicKey]);
 
   return (
     <TranslationContext.Provider

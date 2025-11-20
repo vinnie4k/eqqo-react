@@ -1,6 +1,6 @@
-// const TRANSLATE_API_URL =
-//   "https://eqqo-translate.b-vinhan01.workers.dev/api/v1/translate/client";
-const TRANSLATE_API_URL = "http://localhost:8787/api/v1/translate/client";
+const TRANSLATE_API_URL =
+  "https://eqqo-translate.b-vinhan01.workers.dev/api/v1/translate/client";
+// const TRANSLATE_API_URL = "http://localhost:8787/api/v1/translate/client";
 const LANGUAGE_STORAGE_KEY = "eqqo-language";
 
 /**
