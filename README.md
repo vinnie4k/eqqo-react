@@ -87,7 +87,7 @@ That's it! Your entire app will automatically translate when users switch langua
 
 ## Excluding Content from Translation
 
-Sometimes you need to prevent certain text from being translated (like brand names, code snippets, or proper nouns). Eqqo provides two ways to mark content as "do not translate":
+Sometimes you need to prevent certain text from being translated (like brand names, code snippets, or proper nouns). Eqqo provides three ways to mark content as "do not translate":
 
 ### Using the `dnt()` function
 
@@ -128,7 +128,38 @@ function App() {
 }
 ```
 
-**Note:** Any content wrapped in `dnt()` or `<NoTranslate>` will remain in its original form regardless of the selected language.
+### Using the `data-no-translate` Attribute
+
+You can also add the `data-no-translate` attribute directly to any element:
+
+```tsx
+function App() {
+  return (
+    <div>
+      <h1>
+        Welcome to <span data-no-translate="true">MyBrand</span>
+      </h1>
+      <p>
+        Use the command <code data-no-translate="true">npm install</code> to get
+        started
+      </p>
+    </div>
+  );
+}
+```
+
+Or in plain HTML:
+
+```html
+<div>
+  <h1>Welcome to <span data-no-translate="true">MyBrand</span></h1>
+  <pre data-no-translate="true">
+    <code>const greeting = "Hello, World!";</code>
+  </pre>
+</div>
+```
+
+**Note:** Any content marked with `dnt()`, `<NoTranslate>`, or `data-no-translate="true"` will remain in its original form regardless of the selected language.
 
 ## Grouped Translation
 
@@ -311,6 +342,8 @@ Component that prevents its children from being translated.
   <div>This content will not be translated</div>
 </NoTranslate>
 ```
+
+**Note:** You can also use the `data-no-translate="true"` attribute directly on any HTML element instead of using this component.
 
 ### `dnt()`
 
