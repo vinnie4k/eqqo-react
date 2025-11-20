@@ -261,6 +261,7 @@ export function LanguageSelector({
     <div
       ref={dropdownRef}
       className={className}
+      data-no-translate="true"
       style={{
         ...getContainerStyle(),
         position: position ? "fixed" : "relative",
