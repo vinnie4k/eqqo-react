@@ -261,7 +261,6 @@ export function LanguageSelector({
     <div
       ref={dropdownRef}
       className={className}
-      data-no-translate="true"
       style={{
         ...getContainerStyle(),
         position: position ? "fixed" : "relative",
@@ -270,7 +269,10 @@ export function LanguageSelector({
           'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
       }}
     >
-      <div style={{ position: "relative", display: "inline-block" }}>
+      <div
+        style={{ position: "relative", display: "inline-block" }}
+        data-no-translate="true"
+      >
         <button
           onClick={() => !isLoading && setIsOpen(!isOpen)}
           disabled={isLoading}
@@ -415,6 +417,7 @@ export function LanguageSelector({
         >
           {variant === "searchable" && (
             <div
+              data-no-translate="true"
               style={{
                 padding: "10px",
                 borderBottom: `1px solid ${theme.searchBorder}`,
@@ -480,6 +483,7 @@ export function LanguageSelector({
           )}
 
           <div
+            data-no-translate="true"
             style={{
               maxHeight: "220px",
               overflowY: "auto",
@@ -593,7 +597,7 @@ export function LanguageSelector({
                 e.currentTarget.style.textDecoration = "none";
               }}
             >
-              Eqqo
+              <span data-no-translate="true">Eqqo</span>
             </a>
           </div>
         </div>
