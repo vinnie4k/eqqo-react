@@ -1,11 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { extractTextNodes } from "../utils/dom-parser";
+import { extractTextNodes, TextNodeGroup } from "../utils/dom-parser";
 
 export interface TranslatorResult {
   textNodes: Text[];
-  replaceNodesText: (translationMap: Map<string, string>) => void;
+  groups: TextNodeGroup[];
+  replaceNodesText: (
+    translationMap: Map<string, string>,
+    groupTranslationMap?: Map<string, string>
+  ) => void;
   restoreOriginalText: () => void;
 }
 
@@ -18,7 +22,9 @@ export interface TranslatorResult {
  */
 export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
   const [textNodes, setTextNodes] = useState<Text[]>([]);
+  const [groups, setGroups] = useState<TextNodeGroup[]>([]);
   const originalTexts = useRef(new Map<Text, string>());
+  const originalGroups = useRef(new Map<string, TextNodeGroup>());
   const observerRef = useRef<MutationObserver | null>(null);
 
   useEffect(() => {
@@ -29,11 +35,13 @@ export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
     const root = rootElement || document.body;
 
     const updateTextNodes = () => {
-      const nodes = extractTextNodes(root);
+      const result = extractTextNodes(root);
 
       setTextNodes((prevNodes) => {
         const existingNodes = new Set(prevNodes);
-        const newNodes = nodes.filter((node) => !existingNodes.has(node));
+        const newNodes = result.textNodes.filter(
+          (node) => !existingNodes.has(node)
+        );
 
         newNodes.forEach((node) => {
           if (node.nodeValue) {
@@ -41,7 +49,23 @@ export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
           }
         });
 
-        return nodes;
+        return result.textNodes;
+      });
+
+      setGroups((prevGroups) => {
+        const existingGroupIds = new Set(prevGroups.map((g) => g.id));
+        const newGroups = result.groups.filter(
+          (g) => !existingGroupIds.has(g.id)
+        );
+
+        newGroups.forEach((group) => {
+          originalGroups.current.set(group.id, {
+            ...group,
+            textNodes: [...group.textNodes],
+          });
+        });
+
+        return result.groups;
       });
     };
 
@@ -68,7 +92,10 @@ export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
     };
   }, [rootElement]);
 
-  const replaceNodesText = (translationMap: Map<string, string>): void => {
+  const replaceNodesText = (
+    translationMap: Map<string, string>,
+    groupTranslationMap?: Map<string, string>
+  ): void => {
     textNodes.forEach((node) => {
       const originalText = originalTexts.current.get(node);
       if (originalText !== undefined && translationMap.has(originalText)) {
@@ -78,6 +105,55 @@ export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
         }
       }
     });
+
+    if (groupTranslationMap) {
+      groups.forEach((group) => {
+        const translatedText = groupTranslationMap.get(group.combinedText);
+        if (translatedText !== undefined) {
+          const originalGroup = originalGroups.current.get(group.id);
+          if (originalGroup) {
+            const originalWords = originalGroup.combinedText
+              .trim()
+              .split(/\s+/)
+              .filter((w) => w.length > 0);
+            const translatedWords = translatedText
+              .trim()
+              .split(/\s+/)
+              .filter((w) => w.length > 0);
+
+            if (translatedWords.length === originalWords.length) {
+              group.textNodes.forEach((node, index) => {
+                if (index < translatedWords.length) {
+                  node.nodeValue = translatedWords[index];
+                }
+              });
+            } else if (translatedWords.length > 0) {
+              const wordsPerNode = Math.ceil(
+                translatedWords.length / group.textNodes.length
+              );
+              let wordIndex = 0;
+
+              group.textNodes.forEach((node, index) => {
+                if (wordIndex < translatedWords.length) {
+                  const endIndex = Math.min(
+                    wordIndex + wordsPerNode,
+                    translatedWords.length
+                  );
+                  const wordsToAssign = translatedWords.slice(
+                    wordIndex,
+                    endIndex
+                  );
+                  node.nodeValue = wordsToAssign.join(" ");
+                  wordIndex = endIndex;
+                } else {
+                  node.nodeValue = "";
+                }
+              });
+            }
+          }
+        }
+      });
+    }
   };
 
   const restoreOriginalText = (): void => {
@@ -87,7 +163,21 @@ export function useTranslator(rootElement?: HTMLElement): TranslatorResult {
         node.nodeValue = originalText;
       }
     });
+
+    groups.forEach((group) => {
+      const originalGroup = originalGroups.current.get(group.id);
+      if (originalGroup) {
+        originalGroup.textNodes.forEach((node, index) => {
+          if (index < group.textNodes.length) {
+            const originalNode = originalGroup.textNodes[index];
+            if (originalNode && originalNode.nodeValue) {
+              group.textNodes[index].nodeValue = originalNode.nodeValue;
+            }
+          }
+        });
+      }
+    });
   };
 
-  return { textNodes, replaceNodesText, restoreOriginalText };
+  return { textNodes, groups, replaceNodesText, restoreOriginalText };
 }

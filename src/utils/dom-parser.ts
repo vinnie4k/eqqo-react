@@ -1,12 +1,38 @@
+export interface TextNodeGroup {
+  id: string;
+  textNodes: Text[];
+  combinedText: string;
+  container: HTMLElement;
+}
+
+/**
+ * Finds the translate group container for a given element.
+ * Returns the element that has data-translate-group attribute, or null if not found.
+ */
+function findTranslateGroup(element: HTMLElement | null): HTMLElement | null {
+  let current: HTMLElement | null = element;
+  while (current) {
+    if (current.getAttribute("data-translate-group") !== null) {
+      return current;
+    }
+    current = current.parentElement;
+  }
+  return null;
+}
+
 /**
  * Extracts text nodes from a DOM tree using TreeWalker for optimal performance.
  * This function is framework-agnostic and can be used in any JavaScript environment.
  *
  * @param rootNode - The root node from which to extract text nodes
- * @returns An array of Text nodes that contain meaningful text content
+ * @returns An object containing individual text nodes and grouped text nodes
  */
-export function extractTextNodes(rootNode: Node): Text[] {
+export function extractTextNodes(rootNode: Node): {
+  textNodes: Text[];
+  groups: TextNodeGroup[];
+} {
   const textNodes: Text[] = [];
+  const groupMap = new Map<HTMLElement, Text[]>();
 
   const walker = document.createTreeWalker(rootNode, NodeFilter.SHOW_TEXT, {
     acceptNode(node: Node): number {
@@ -41,8 +67,34 @@ export function extractTextNodes(rootNode: Node): Text[] {
 
   let currentNode: Node | null;
   while ((currentNode = walker.nextNode())) {
-    textNodes.push(currentNode as Text);
+    const textNode = currentNode as Text;
+    const groupContainer = findTranslateGroup(textNode.parentElement);
+
+    if (groupContainer) {
+      if (!groupMap.has(groupContainer)) {
+        groupMap.set(groupContainer, []);
+      }
+      groupMap.get(groupContainer)!.push(textNode);
+    } else {
+      textNodes.push(textNode);
+    }
   }
 
-  return textNodes;
+  const groups: TextNodeGroup[] = Array.from(groupMap.entries()).map(
+    ([container, nodes], index) => {
+      const combinedText = nodes
+        .map((node) => (node.nodeValue || "").trim())
+        .filter((text) => text.length > 0)
+        .join(" ")
+        .trim();
+      return {
+        id: container.getAttribute("data-translate-group") || `group-${index}`,
+        textNodes: nodes,
+        combinedText,
+        container,
+      };
+    }
+  );
+
+  return { textNodes, groups };
 }

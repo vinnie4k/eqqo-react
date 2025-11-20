@@ -21,6 +21,25 @@ export function getUniqueTexts(textNodes: Text[]): string[] {
 }
 
 /**
+ * Extracts unique combined texts from an array of TextNodeGroup objects.
+ * Filters out empty strings and removes duplicates.
+ *
+ * @param groups - Array of TextNodeGroup objects to extract text from
+ * @returns Array of unique combined text strings
+ */
+export function getUniqueGroupTexts(
+  groups: Array<{ combinedText: string }>
+): string[] {
+  return Array.from(
+    new Set(
+      groups
+        .map((group) => group.combinedText)
+        .filter((text): text is string => text !== null && text.length > 0)
+    )
+  );
+}
+
+/**
  * Saves the selected language to localStorage.
  * Only executes in browser environments (checks for window).
  *

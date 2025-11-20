@@ -130,6 +130,67 @@ function App() {
 
 **Note:** Any content wrapped in `dnt()` or `<NoTranslate>` will remain in its original form regardless of the selected language.
 
+## Grouped Translation
+
+When you have text split across multiple elements (like individual `<span>` elements for styling), translating each word separately can lose context and produce poor translations. Use grouped translation to translate all text within a container as a single unit while preserving your formatting.
+
+### Using the `<TranslateGroup>` Component
+
+Wrap your content with the `TranslateGroup` component:
+
+```tsx
+import { TranslateGroup } from "eqqo-react";
+
+function Hero() {
+  return (
+    <TranslateGroup className="w-full max-w-[692px] text-left lg:text-center">
+      <span className="inline-block mr-[0.3em]">The</span>
+      <span className="inline-block mr-[0.3em]">first</span>
+      <span className="inline-block mr-[0.3em]">AI</span>
+      <span className="inline-block mr-[0.3em]">for</span>
+      <span className="inline-block mr-[0.3em]">corporate</span>
+      <span className="inline-block mr-[0.3em]">events</span>
+    </TranslateGroup>
+  );
+}
+```
+
+### Using the `data-translate-group` Attribute
+
+You can also add the attribute directly to any element:
+
+```tsx
+<div data-translate-group className="your-classes">
+  <span>The</span>
+  <span>first</span>
+  <span>AI</span>
+  <span>for</span>
+  <span>corporate</span>
+  <span>events</span>
+</div>
+```
+
+Or in plain HTML:
+
+```html
+<div data-translate-group class="w-full max-w-[692px]">
+  <span class="inline-block mr-[0.3em]">The</span>
+  <span class="inline-block mr-[0.3em]">first</span>
+  <span class="inline-block mr-[0.3em]">AI</span>
+  <span class="inline-block mr-[0.3em]">for</span>
+  <span class="inline-block mr-[0.3em]">corporate</span>
+  <span class="inline-block mr-[0.3em]">events</span>
+</div>
+```
+
+### How It Works
+
+1. **Combines text**: All text nodes within the group are combined into a single string (e.g., "The first AI for corporate events")
+2. **Translates as one**: The combined text is sent to the translation API as a single phrase, preserving context
+3. **Preserves formatting**: After translation, the text is intelligently distributed back to the original elements, maintaining your styling and structure
+
+**Note:** The system automatically handles cases where the translated text has a different number of words by distributing them across the available elements.
+
 ## API Reference
 
 ### `<TranslatorProvider>`
@@ -270,6 +331,33 @@ A React element that prevents the text from being translated.
 ```tsx
 <p>Welcome to {dnt("GitHub")} - the world's leading platform</p>
 ```
+
+### `<TranslateGroup>`
+
+Component that marks its children to be translated as a group. All text nodes within this component will be combined and translated together, preserving context while maintaining the original formatting structure.
+
+#### Props
+
+| Prop       | Type           | Required | Description                                                             |
+| ---------- | -------------- | -------- | ----------------------------------------------------------------------- |
+| `children` | ReactNode      | ✅ Yes   | Content to translate as a group                                         |
+| `groupId`  | string         | ❌ No    | Optional group identifier. Defaults to "true"                           |
+| `...props` | HTMLAttributes | ❌ No    | All standard HTML div attributes (className, style, etc.) are supported |
+
+#### Example
+
+```tsx
+<TranslateGroup className="text-center">
+  <span>The</span>
+  <span>first</span>
+  <span>AI</span>
+  <span>for</span>
+  <span>corporate</span>
+  <span>events</span>
+</TranslateGroup>
+```
+
+**Note:** You can also use the `data-translate-group` attribute directly on any element instead of using the component.
 
 ## Supported Languages
 

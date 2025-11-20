@@ -12,6 +12,7 @@ import { useTranslator } from "../hooks/useTranslator";
 import {
   fetchTranslation,
   getLanguageFromStorage,
+  getUniqueGroupTexts,
   getUniqueTexts,
   saveLanguageToStorage,
 } from "../utils/translation-helpers";
@@ -55,7 +56,7 @@ export function TranslatorProvider({
   const [hasInitialized, setHasInitialized] = useState(false);
   const previousTextNodesRef = useRef<Set<Text>>(new Set());
 
-  const { textNodes, replaceNodesText, restoreOriginalText } =
+  const { textNodes, groups, replaceNodesText, restoreOriginalText } =
     useTranslator(rootElement);
 
   useEffect(() => {
@@ -68,7 +69,10 @@ export function TranslatorProvider({
   const translateTexts = useCallback(
     async (targetLang: string): Promise<void> => {
       const uniqueTexts = getUniqueTexts(textNodes);
-      if (uniqueTexts.length === 0) {
+      const uniqueGroupTexts = getUniqueGroupTexts(groups);
+      const allTexts = [...uniqueTexts, ...uniqueGroupTexts];
+
+      if (allTexts.length === 0) {
         return;
       }
 
@@ -76,12 +80,20 @@ export function TranslatorProvider({
         publicKey,
         defaultLanguage,
         targetLang,
-        uniqueTexts
+        allTexts
       );
 
-      replaceNodesText(translationMap);
+      const groupTranslationMap = new Map<string, string>();
+      uniqueGroupTexts.forEach((groupText) => {
+        const translated = translationMap.get(groupText);
+        if (translated) {
+          groupTranslationMap.set(groupText, translated);
+        }
+      });
+
+      replaceNodesText(translationMap, groupTranslationMap);
     },
-    [publicKey, defaultLanguage, textNodes, replaceNodesText]
+    [publicKey, defaultLanguage, textNodes, groups, replaceNodesText]
   );
 
   const switchLanguage = useCallback(
@@ -162,7 +174,10 @@ export function TranslatorProvider({
       const translateNewNodes = async () => {
         try {
           const uniqueTexts = getUniqueTexts(newNodes);
-          if (uniqueTexts.length === 0) {
+          const uniqueGroupTexts = getUniqueGroupTexts(groups);
+          const allTexts = [...uniqueTexts, ...uniqueGroupTexts];
+
+          if (allTexts.length === 0) {
             return;
           }
 
@@ -170,7 +185,7 @@ export function TranslatorProvider({
             publicKey,
             defaultLanguage,
             currentLanguage,
-            uniqueTexts
+            allTexts
           );
 
           newNodes.forEach((node) => {
@@ -182,6 +197,18 @@ export function TranslatorProvider({
               }
             }
           });
+
+          const groupTranslationMap = new Map<string, string>();
+          uniqueGroupTexts.forEach((groupText) => {
+            const translated = translationMap.get(groupText);
+            if (translated) {
+              groupTranslationMap.set(groupText, translated);
+            }
+          });
+
+          if (groupTranslationMap.size > 0) {
+            replaceNodesText(translationMap, groupTranslationMap);
+          }
         } catch (error) {
           console.error("Error translating new nodes:", error);
         }
@@ -191,7 +218,15 @@ export function TranslatorProvider({
     }
 
     previousTextNodesRef.current = currentNodesSet;
-  }, [hasInitialized, currentLanguage, defaultLanguage, textNodes, publicKey]);
+  }, [
+    hasInitialized,
+    currentLanguage,
+    defaultLanguage,
+    textNodes,
+    groups,
+    replaceNodesText,
+    publicKey,
+  ]);
 
   return (
     <TranslationContext.Provider
