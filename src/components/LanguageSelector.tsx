@@ -13,12 +13,60 @@ export interface LanguageSelectorProps {
 }
 
 const LANGUAGE_DATA: Record<string, { full: string; abbreviated: string }> = {
+  ar: { full: "العربية", abbreviated: "AR" },
+  bg: { full: "Български", abbreviated: "BG" },
+  cs: { full: "Čeština", abbreviated: "CS" },
+  da: { full: "Dansk", abbreviated: "DA" },
+  de: { full: "Deutsch", abbreviated: "DE" },
+  el: { full: "Ελληνικά", abbreviated: "EL" },
   en: { full: "English", abbreviated: "EN" },
+  "en-gb": { full: "English (British)", abbreviated: "EN-GB" },
+  "en-us": { full: "English (American)", abbreviated: "EN-US" },
   es: { full: "Español", abbreviated: "ES" },
+  "es-419": { full: "Español (Latinoamericano)", abbreviated: "ES-419" },
+  et: { full: "Eesti", abbreviated: "ET" },
+  fi: { full: "Suomi", abbreviated: "FI" },
+  fr: { full: "Français", abbreviated: "FR" },
+  he: { full: "עברית", abbreviated: "HE" },
+  hu: { full: "Magyar", abbreviated: "HU" },
+  id: { full: "Bahasa Indonesia", abbreviated: "ID" },
+  it: { full: "Italiano", abbreviated: "IT" },
+  ja: { full: "日本語", abbreviated: "JA" },
+  ko: { full: "한국어", abbreviated: "KO" },
+  lt: { full: "Lietuvių", abbreviated: "LT" },
+  lv: { full: "Latviešu", abbreviated: "LV" },
+  nb: { full: "Norsk Bokmål", abbreviated: "NB" },
+  nl: { full: "Nederlands", abbreviated: "NL" },
+  pl: { full: "Polski", abbreviated: "PL" },
+  pt: { full: "Português", abbreviated: "PT" },
+  "pt-br": { full: "Português (Brasileiro)", abbreviated: "PT-BR" },
+  "pt-pt": { full: "Português (Europeu)", abbreviated: "PT-PT" },
+  ro: { full: "Română", abbreviated: "RO" },
+  ru: { full: "Русский", abbreviated: "RU" },
+  sk: { full: "Slovenčina", abbreviated: "SK" },
+  sl: { full: "Slovenščina", abbreviated: "SL" },
+  sv: { full: "Svenska", abbreviated: "SV" },
+  th: { full: "ไทย", abbreviated: "TH" },
+  tr: { full: "Türkçe", abbreviated: "TR" },
+  uk: { full: "Українська", abbreviated: "UK" },
+  vi: { full: "Tiếng Việt", abbreviated: "VI" },
+  zh: { full: "中文", abbreviated: "ZH" },
+  "zh-hans": { full: "中文 (简体)", abbreviated: "ZH-HANS" },
+  "zh-hant": { full: "中文 (繁體)", abbreviated: "ZH-HANT" },
 };
 
+const normalizeLanguageCode = (lang: string): string => {
+  return lang.toLowerCase();
+};
+
+const getLanguageData = (lang: string) => {
+  return LANGUAGE_DATA[normalizeLanguageCode(lang)];
+};
+
+const ALL_LANGUAGES = Object.keys(LANGUAGE_DATA);
+
 export function LanguageSelector({
-  languages = ["en", "es"],
+  languages = ALL_LANGUAGES,
   textStyle = "default",
   className = "",
   variant = "default",
@@ -176,7 +224,7 @@ export function LanguageSelector({
   };
 
   const getLanguageDisplay = (lang: string) => {
-    const data = LANGUAGE_DATA[lang];
+    const data = getLanguageData(lang);
     if (!data) return lang;
 
     return textStyle === "abbreviated" ? data.abbreviated : data.full;
@@ -195,7 +243,7 @@ export function LanguageSelector({
   const filteredLanguages = getOrderedLanguages(
     variant === "searchable"
       ? languages.filter((lang) => {
-          const data = LANGUAGE_DATA[lang];
+          const data = getLanguageData(lang);
           if (!data) return false;
           const query = searchQuery.toLowerCase();
           return (
@@ -207,7 +255,7 @@ export function LanguageSelector({
       : languages
   );
 
-  const currentLanguageData = LANGUAGE_DATA[currentLanguage];
+  const currentLanguageData = getLanguageData(currentLanguage);
 
   return (
     <div

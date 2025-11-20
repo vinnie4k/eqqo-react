@@ -53,7 +53,7 @@ Customize the appearance with props:
 
 ```tsx
 <LanguageSelector
-  languages={["en", "es"]}
+  languages={["en", "es", "fr", "de", "ja", "zh-hans"]}
   textStyle="abbreviated"
   variant="searchable"
   className="my-custom-class"
@@ -171,7 +171,15 @@ A ready-to-use language selector component with dropdown UI. Includes loading st
 **Default variant:**
 
 ```tsx
-<LanguageSelector languages={["en", "es"]} />
+<LanguageSelector languages={["en", "es", "fr", "de"]} />
+```
+
+**With language variants:**
+
+```tsx
+<LanguageSelector
+  languages={["en-gb", "en-us", "pt-br", "pt-pt", "zh-hans", "zh-hant"]}
+/>
 ```
 
 **Searchable variant with abbreviated text:**
@@ -183,7 +191,10 @@ A ready-to-use language selector component with dropdown UI. Includes loading st
 **Custom styling with Tailwind:**
 
 ```tsx
-<LanguageSelector className="shadow-xl" languages={["en", "es"]} />
+<LanguageSelector
+  className="shadow-xl"
+  languages={["en", "es", "fr", "de", "ja"]}
+/>
 ```
 
 You can override any of the default Tailwind classes by passing your own `className`.
@@ -214,6 +225,9 @@ function LanguageMenu() {
     >
       <option value="en">English</option>
       <option value="es">Español</option>
+      <option value="fr">Français</option>
+      <option value="de">Deutsch</option>
+      <option value="ja">日本語</option>
     </select>
   );
 }
@@ -259,11 +273,55 @@ A React element that prevents the text from being translated.
 
 ## Supported Languages
 
-eqqo-react currently supports 2 languages:
+eqqo-react supports 40+ language codes, including source languages and target language variants:
 
-- English (en)
-- Español (es)
-- More coming soon!
+### Source Languages
+
+- **AR** - Arabic (العربية)
+- **BG** - Bulgarian (Български)
+- **CS** - Czech (Čeština)
+- **DA** - Danish (Dansk)
+- **DE** - German (Deutsch)
+- **EL** - Greek (Ελληνικά)
+- **EN** - English (all English variants)
+- **ES** - Spanish (all Spanish variants)
+- **ET** - Estonian (Eesti)
+- **FI** - Finnish (Suomi)
+- **FR** - French (Français)
+- **HE** - Hebrew (עברית) - next-gen models only
+- **HU** - Hungarian (Magyar)
+- **ID** - Indonesian (Bahasa Indonesia)
+- **IT** - Italian (Italiano)
+- **JA** - Japanese (日本語)
+- **KO** - Korean (한국어)
+- **LT** - Lithuanian (Lietuvių)
+- **LV** - Latvian (Latviešu)
+- **NB** - Norwegian Bokmål (Norsk Bokmål)
+- **NL** - Dutch (Nederlands)
+- **PL** - Polish (Polski)
+- **PT** - Portuguese (all Portuguese variants)
+- **RO** - Romanian (Română)
+- **RU** - Russian (Русский)
+- **SK** - Slovak (Slovenčina)
+- **SL** - Slovenian (Slovenščina)
+- **SV** - Swedish (Svenska)
+- **TH** - Thai (ไทย) - next-gen models only
+- **TR** - Turkish (Türkçe)
+- **UK** - Ukrainian (Українська)
+- **VI** - Vietnamese (Tiếng Việt) - next-gen models only
+- **ZH** - Chinese (all Chinese variants)
+
+### Target Language Variants
+
+- **EN-GB** - English (British)
+- **EN-US** - English (American)
+- **ES-419** - Spanish (Latin American)
+- **PT-BR** - Portuguese (Brazilian)
+- **PT-PT** - Portuguese (European)
+- **ZH-HANS** - Chinese (Simplified)
+- **ZH-HANT** - Chinese (Traditional)
+
+**Note:** Language codes are case-insensitive. You can use `"en-gb"`, `"EN-GB"`, or `"En-Gb"` - they all work the same way.
 
 ## Customization
 
